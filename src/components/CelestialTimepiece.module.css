@@ -141,6 +141,102 @@
   pointer-events: none;
 }
 
+.celebrationOverlay {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.timepiece[data-newyear-season="true"][data-motion="on"][data-active="true"] .celebrationOverlay {
+  visibility: visible;
+  opacity: 1;
+}
+
+.snowfield,
+.fireworkField {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.snowfield { z-index: 0; }
+.fireworkField { z-index: 1; }
+
+.snowflake {
+  position: absolute;
+  top: -8%;
+  display: block;
+  border-radius: 50%;
+  background: rgba(226, 242, 255, 0.78);
+  box-shadow: 0 0 5px rgba(183, 220, 249, 0.68), 0 0 10px rgba(183, 220, 249, 0.24);
+  opacity: 0;
+  animation: soft-snowfall 8s linear infinite;
+  will-change: transform, opacity;
+}
+
+.snowflake:nth-child(even) { animation-direction: reverse; }
+
+.firework {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  color: #f4d89a;
+  opacity: 0;
+  filter: drop-shadow(0 0 6px currentColor);
+  transform: scale(0.12);
+  transform-origin: center;
+  animation: firework-burst 8.4s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.firework::before,
+.firework::after {
+  position: absolute;
+  border-radius: 50%;
+  content: "";
+}
+
+.firework::before {
+  inset: 0;
+  background: currentColor;
+  box-shadow:
+    0 -8px 0 0.75px currentColor,
+    5.7px -5.7px 0 0.65px currentColor,
+    8px 0 0 0.75px currentColor,
+    5.7px 5.7px 0 0.65px currentColor,
+    0 8px 0 0.75px currentColor,
+    -5.7px 5.7px 0 0.65px currentColor,
+    -8px 0 0 0.75px currentColor,
+    -5.7px -5.7px 0 0.65px currentColor,
+    0 -15px 0 0.3px currentColor,
+    10.6px -10.6px 0 0.3px currentColor,
+    15px 0 0 0.3px currentColor,
+    10.6px 10.6px 0 0.3px currentColor,
+    0 15px 0 0.3px currentColor,
+    -10.6px 10.6px 0 0.3px currentColor,
+    -15px 0 0 0.3px currentColor,
+    -10.6px -10.6px 0 0.3px currentColor;
+}
+
+.firework::after {
+  inset: -7px;
+  border: 1.2px solid currentColor;
+  opacity: 0.46;
+}
+
+.firework[data-tone="gold"] { color: #ffe09a; }
+.firework[data-tone="ice"] { color: #a7e5f6; }
+.firework[data-tone="rose"] { color: #ffb9c5; }
+.firework[data-tone="violet"] { color: #d5c1ff; }
+
+.timepiece[data-finale="true"] .firework { animation-duration: 4.4s; }
+.timepiece[data-celebration="true"] .firework { animation-duration: 2.8s; }
+
 .pulse {
   position: absolute;
   z-index: 2;
@@ -500,6 +596,22 @@
   100% { left: 116%; top: 68%; opacity: 0; }
 }
 
+@keyframes soft-snowfall {
+  0% { opacity: 0; transform: translate3d(-5px, -8px, 0) scale(0.72); }
+  14% { opacity: 0.68; }
+  52% { opacity: 0.52; transform: translate3d(6px, 104px, 0) scale(1); }
+  86% { opacity: 0.58; }
+  100% { opacity: 0; transform: translate3d(-4px, 224px, 0) scale(0.8); }
+}
+
+@keyframes firework-burst {
+  0%, 12% { opacity: 0; transform: scale(0.12) rotate(-12deg); }
+  18% { opacity: 0.98; }
+  47% { opacity: 0.88; transform: scale(1.25) rotate(12deg); }
+  72% { opacity: 0.18; transform: scale(1.75) rotate(22deg); }
+  84%, 100% { opacity: 0; transform: scale(1.9) rotate(28deg); }
+}
+
 @keyframes light-sweep {
   0%, 78% { left: -36%; opacity: 0; }
   82% { opacity: 0.88; }
@@ -567,6 +679,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .celebrationOverlay { visibility: hidden !important; opacity: 0 !important; }
+
   .timepiece,
   .timepiece *,
   .timepiece::before,

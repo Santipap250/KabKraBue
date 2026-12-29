@@ -14,6 +14,21 @@ const STAR_FIELD = Array.from({ length: 28 }, (_, index) => ({
   duration: `${3.2 + (index % 6) * 0.85}s`,
 }));
 
+const NEW_YEAR_FIREWORKS = [
+  { id: "gold-west", x: "11%", y: "27%", tone: "gold", delay: "-1.8s" },
+  { id: "ice-east", x: "89%", y: "23%", tone: "ice", delay: "-4.1s" },
+  { id: "rose-west", x: "8%", y: "73%", tone: "rose", delay: "-6.4s" },
+  { id: "violet-east", x: "93%", y: "76%", tone: "violet", delay: "-2.9s" },
+] as const;
+
+const NEW_YEAR_SNOW = Array.from({ length: 14 }, (_, index) => ({
+  id: index,
+  x: (index * 31 + 11) % 96,
+  size: index % 5 === 0 ? 2.4 : index % 3 === 0 ? 1.8 : 1.3,
+  delay: `${-((index * 1.37) % 8)}s`,
+  duration: `${7 + (index % 5) * 0.9}s`,
+}));
+
 const COUNTDOWN_UNITS = [
   { key: "days", thai: "วัน", english: "DAYS" },
   { key: "hours", thai: "ชั่วโมง", english: "HOURS" },
@@ -126,6 +141,7 @@ export function CelestialTimepiece({ motionEnabled }: CelestialTimepieceProps) {
 
   const targetYear = snapshot?.targetYear;
   const dateTime = snapshot?.instantIso;
+  const newYearSeason = Boolean(snapshot && (snapshot.secondsToNewYear <= 7 * 24 * 60 * 60 || snapshot.isMidnightFinale));
 
   return (
     <div className={styles.positioner}>
@@ -137,6 +153,7 @@ export function CelestialTimepiece({ motionEnabled }: CelestialTimepieceProps) {
         data-awake={awakened ? "true" : "false"}
         data-finale={snapshot?.isFinalMinute ? "true" : "false"}
         data-celebration={snapshot?.isMidnightFinale ? "true" : "false"}
+        data-newyear-season={newYearSeason ? "true" : "false"}
         className={`${styles.timepiece} ${awakened && motionActive ? styles.awakened : ""}`.trim()}
         role="group"
         aria-label="นาฬิกาดาราศาสตร์ KabKraBue · Celestial time in Thailand"
@@ -173,6 +190,30 @@ export function CelestialTimepiece({ motionEnabled }: CelestialTimepieceProps) {
         </svg>
         <span className={styles.shootingStar} aria-hidden="true" />
         <span className={styles.pulse} aria-hidden="true" />
+        <span className={styles.celebrationOverlay} aria-hidden="true">
+          <span className={styles.snowfield}>
+            {NEW_YEAR_SNOW.map((flake) => {
+              const flakeStyle = {
+                left: `${flake.x}%`,
+                width: `${flake.size}px`,
+                height: `${flake.size}px`,
+                animationDelay: flake.delay,
+                animationDuration: flake.duration,
+              } as CSSProperties;
+              return <span key={flake.id} className={styles.snowflake} style={flakeStyle} />;
+            })}
+          </span>
+          <span className={styles.fireworkField}>
+            {NEW_YEAR_FIREWORKS.map((firework) => {
+              const fireworkStyle = {
+                left: firework.x,
+                top: firework.y,
+                animationDelay: firework.delay,
+              } as CSSProperties;
+              return <span key={firework.id} className={styles.firework} data-tone={firework.tone} style={fireworkStyle} />;
+            })}
+          </span>
+        </span>
 
         <div className={styles.content}>
           <div className={styles.topline}>
