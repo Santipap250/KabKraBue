@@ -211,7 +211,7 @@
   pointer-events: none;
 }
 
-.timepiece[data-motion="on"][data-celebration="true"] .celebrationOverlay {
+.timepiece[data-active="true"][data-motion="on"][data-celebration="true"] .celebrationOverlay {
   visibility: visible;
   opacity: 1;
 }
@@ -265,8 +265,8 @@
     -9px -9px 0 currentColor;
 }
 
-.timepiece[data-motion="on"][data-celebration="true"] .firework::before,
-.timepiece[data-motion="on"][data-celebration="true"] .firework::after {
+.timepiece[data-active="true"][data-motion="on"][data-celebration="true"] .firework::before,
+.timepiece[data-active="true"][data-motion="on"][data-celebration="true"] .firework::after {
   animation: fireworkBurst 2.7s cubic-bezier(0.18, 0.68, 0.28, 1) infinite;
   animation-delay: inherit;
 }
