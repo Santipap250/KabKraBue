@@ -136,7 +136,7 @@ export function Hero() {
         <div className="grain-overlay absolute inset-0" />
       </div>
 
-      <CelestialTimepiece />
+      <CelestialTimepiece motionEnabled={motionEnabled} />
 
       <div className="hero-copy container-content relative z-10 pb-20 pt-40 sm:pb-28">
         <div ref={textContentRef} aria-hidden={textHidden}>

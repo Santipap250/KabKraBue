@@ -11,6 +11,17 @@ const COUNTDOWN_UNITS = [
   { key: "seconds", thai: "วิ", english: "SECONDS" },
 ] as const;
 
+const NEW_YEAR_FIREWORKS = [
+  { id: "gold", x: "12%", y: "28%", delay: "-0.7s", tone: "gold" },
+  { id: "coral", x: "88%", y: "31%", delay: "-1.4s", tone: "coral" },
+  { id: "sky", x: "17%", y: "82%", delay: "-2.1s", tone: "sky" },
+  { id: "leaf", x: "83%", y: "80%", delay: "-0.2s", tone: "leaf" },
+] as const;
+
+type CelestialTimepieceProps = {
+  motionEnabled: boolean;
+};
+
 function useBangkokClock(active: boolean): CelestialClockSnapshot | null {
   const [now, setNow] = useState<Date | null>(null);
 
@@ -45,7 +56,7 @@ function useBangkokClock(active: boolean): CelestialClockSnapshot | null {
   return now ? getCelestialClockSnapshot(now) : null;
 }
 
-export function CelestialTimepiece() {
+export function CelestialTimepiece({ motionEnabled }: CelestialTimepieceProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [inViewport, setInViewport] = useState(true);
   const [pageVisible, setPageVisible] = useState(true);
@@ -76,6 +87,7 @@ export function CelestialTimepiece() {
 
   const dateTime = snapshot?.instantIso;
   const newYearSeason = Boolean(snapshot && (snapshot.secondsToNewYear <= 7 * 24 * 60 * 60 || snapshot.isMidnightFinale));
+  const showNewYearFireworks = Boolean(snapshot && (snapshot.secondsToNewYear <= 15 || snapshot.isMidnightFinale));
 
   return (
     <div className={styles.positioner}>
@@ -83,13 +95,24 @@ export function CelestialTimepiece() {
         ref={rootRef}
         data-clock-root
         data-active={clockActive ? "true" : "false"}
+        data-motion={motionEnabled ? "on" : "off"}
         data-finale={snapshot?.isFinalMinute ? "true" : "false"}
-        data-celebration={snapshot?.isMidnightFinale ? "true" : "false"}
+        data-celebration={showNewYearFireworks ? "true" : "false"}
         data-newyear-season={newYearSeason ? "true" : "false"}
         className={styles.timepiece}
         role="group"
         aria-label="นาฬิกาและเวลานับถอยหลังสู่ปีใหม่ของประเทศไทย · Bangkok time and New Year countdown"
       >
+        <span className={styles.celebrationOverlay} aria-hidden="true">
+          {NEW_YEAR_FIREWORKS.map((firework) => (
+            <span
+              key={firework.id}
+              className={styles.firework}
+              data-tone={firework.tone}
+              style={{ left: firework.x, top: firework.y, animationDelay: firework.delay }}
+            />
+          ))}
+        </span>
         <div className={styles.topline}>
           <span className={styles.eyebrow} lang="en">
             <span className={styles.liveDot} aria-hidden="true" />

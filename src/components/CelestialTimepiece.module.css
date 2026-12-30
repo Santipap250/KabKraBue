@@ -9,15 +9,28 @@
 }
 
 .timepiece {
+  --clock-ivory: #f8f1e2;
+  --clock-gold: #f0d28b;
+  --clock-sage: #dce7d0;
+  position: relative;
+  isolation: isolate;
   display: flex;
   width: 100%;
   flex-direction: column;
   align-items: center;
   gap: 3px;
-  color: #fff8e8;
+  color: var(--clock-ivory);
   text-align: center;
   text-shadow: 0 1px 3px rgba(6, 13, 20, 0.94), 0 2px 14px rgba(5, 12, 20, 0.72);
   pointer-events: none;
+}
+
+.topline,
+.timeBlock,
+.dateBlock,
+.countdown {
+  position: relative;
+  z-index: 1;
 }
 
 .topline {
@@ -39,7 +52,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: rgba(255, 249, 235, 0.92);
+  color: rgba(231, 239, 219, 0.94);
   font-size: 8px;
   font-weight: 400;
   letter-spacing: 0.18em;
@@ -47,7 +60,7 @@
 }
 
 .eyebrow i {
-  color: #f1d69e;
+  color: var(--clock-gold);
   font-style: normal;
 }
 
@@ -56,7 +69,7 @@
   height: 4px;
   flex: 0 0 4px;
   border-radius: 50%;
-  background: #f3d693;
+  background: var(--clock-gold);
   box-shadow: 0 0 7px rgba(255, 223, 157, 0.68);
 }
 
@@ -67,7 +80,7 @@
   display: inline-flex;
   align-items: baseline;
   gap: 4px;
-  color: rgba(255, 247, 229, 0.82);
+  color: rgba(231, 239, 219, 0.86);
   font-size: 7.5px;
   letter-spacing: 0.035em;
   white-space: nowrap;
@@ -75,8 +88,8 @@
 }
 
 .targetYear b {
-  color: #f4d99e;
-  font-family: var(--font-display), Georgia, serif;
+  color: var(--clock-gold);
+  font-family: var(--font-display), "Fraunces", Georgia, serif;
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0;
@@ -92,27 +105,27 @@
   display: inline-flex;
   align-items: baseline;
   gap: clamp(2px, 0.9vw, 6px);
-  color: #fff9ec;
-  font-family: var(--font-display), Georgia, serif;
+  color: var(--clock-ivory);
+  font-family: var(--font-display), "Fraunces", Georgia, serif;
   font-size: clamp(34px, 8.6vw, 42px);
-  font-weight: 400;
+  font-weight: 450;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.045em;
+  letter-spacing: 0.05em;
   line-height: 1;
   text-shadow: 0 2px 4px rgba(5, 12, 20, 0.92), 0 3px 20px rgba(5, 12, 20, 0.72);
 }
 
 .digitalTime i {
-  color: #e1c17e;
+  color: #c7d7b8;
   font-family: var(--font-mono), "IBM Plex Mono", monospace;
   font-size: 0.62em;
   font-style: normal;
-  opacity: 0.94;
+  opacity: 0.96;
   transform: translateY(-2px);
 }
 
 .seconds {
-  color: #f0d69d;
+  color: var(--clock-gold);
   font-size: 0.78em;
 }
 
@@ -123,14 +136,14 @@
   align-items: center;
   justify-content: center;
   gap: 1px;
-  color: rgba(255, 250, 239, 0.9);
+  color: rgba(250, 245, 230, 0.94);
   font-family: var(--font-body), "IBM Plex Sans Thai", sans-serif;
   font-size: 8px;
   line-height: 1.4;
 }
 
 .dateBlock > span {
-  color: rgba(255, 247, 231, 0.78);
+  color: rgba(218, 232, 205, 0.86);
   font-size: 7px;
   letter-spacing: 0.11em;
   text-transform: uppercase;
@@ -142,7 +155,7 @@
   height: 1px;
   flex: 0 0 38px;
   margin-top: 3px;
-  background: linear-gradient(90deg, transparent, rgba(232, 202, 145, 0.72), transparent);
+  background: linear-gradient(90deg, transparent, rgba(232, 202, 145, 0.76), transparent);
   content: "";
 }
 
@@ -158,13 +171,13 @@
   display: inline-flex;
   align-items: baseline;
   gap: 3px;
-  color: rgba(255, 249, 237, 0.9);
+  color: rgba(231, 239, 219, 0.94);
   white-space: nowrap;
 }
 
 .unit b {
-  color: #fff3d7;
-  font-family: var(--font-display), Georgia, serif;
+  color: #f6e8c7;
+  font-family: var(--font-display), "Fraunces", Georgia, serif;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   font-weight: 500;
@@ -188,15 +201,110 @@
   border: 0;
 }
 
+.celebrationOverlay {
+  position: absolute;
+  z-index: 0;
+  inset: -12px -12px;
+  visibility: hidden;
+  overflow: visible;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.timepiece[data-motion="on"][data-celebration="true"] .celebrationOverlay {
+  visibility: visible;
+  opacity: 1;
+}
+
+.firework {
+  --firework-color: #f2d58f;
+  position: absolute;
+  display: block;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  color: var(--firework-color);
+  filter: drop-shadow(0 0 7px currentColor);
+}
+
+.firework::before,
+.firework::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  content: "";
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.08);
+}
+
+.firework::before {
+  box-shadow:
+    0 -24px 0 #fff0c8,
+    17px -17px 0 currentColor,
+    24px 0 0 currentColor,
+    17px 17px 0 #fff0c8,
+    0 24px 0 currentColor,
+    -17px 17px 0 currentColor,
+    -24px 0 0 #fff0c8,
+    -17px -17px 0 currentColor;
+}
+
+.firework::after {
+  box-shadow:
+    0 -13px 0 #fff9e9,
+    9px -9px 0 currentColor,
+    13px 0 0 #fff0c8,
+    9px 9px 0 currentColor,
+    0 13px 0 #fff9e9,
+    -9px 9px 0 currentColor,
+    -13px 0 0 #fff0c8,
+    -9px -9px 0 currentColor;
+}
+
+.timepiece[data-motion="on"][data-celebration="true"] .firework::before,
+.timepiece[data-motion="on"][data-celebration="true"] .firework::after {
+  animation: fireworkBurst 2.7s cubic-bezier(0.18, 0.68, 0.28, 1) infinite;
+  animation-delay: inherit;
+}
+
+.firework[data-tone="gold"] { --firework-color: #f7d26c; }
+.firework[data-tone="coral"] { --firework-color: #ff9186; }
+.firework[data-tone="sky"] { --firework-color: #77d8f4; }
+.firework[data-tone="leaf"] { --firework-color: #a7d67b; }
+
+@keyframes fireworkBurst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.08);
+  }
+  12% { opacity: 1; }
+  72% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.88);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+}
+
 .timepiece[data-newyear-season="true"] .liveDot {
-  background: #ffe0a0;
+  background: #ffe4a8;
   box-shadow: 0 0 9px rgba(255, 222, 154, 0.9);
 }
 
-.timepiece[data-finale="true"] .digitalTime,
-.timepiece[data-celebration="true"] .digitalTime {
+.timepiece[data-finale="true"] .digitalTime {
   color: #ffe7b4;
-  text-shadow: 0 2px 4px rgba(5, 12, 20, 0.95), 0 0 22px rgba(239, 195, 119, 0.38);
+  text-shadow: 0 2px 4px rgba(5, 12, 20, 0.95), 0 0 22px rgba(239, 195, 119, 0.4);
+}
+
+.timepiece[data-celebration="true"] .digitalTime {
+  color: #fff4dc;
+  text-shadow: 0 2px 4px rgba(5, 12, 20, 0.95), 0 0 20px rgba(244, 204, 131, 0.48), 0 0 28px rgba(151, 201, 220, 0.25);
 }
 
 @media (max-width: 390px) {
@@ -247,4 +355,10 @@
   .positioner { top: calc(env(safe-area-inset-top, 0px) + 4.95rem); }
   .digitalTime { font-size: 30px; }
   .countdown { gap: 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .celebrationOverlay { display: none !important; }
+  .firework::before,
+  .firework::after { animation: none !important; }
 }
