@@ -1,12 +1,12 @@
 # KabKraBue — Quality Pass Work Items
 
-## สถานะ main และ Production ล่าสุด (ตรวจ 2026-11-21)
+## สถานะ main และ Production ล่าสุด (ตรวจ 2026-12-30)
 
-- `origin/main` ล่าสุดคือ `8d6f99a69bc6bdef8975dab56ee0b1df8f4d348c`, merge PR #17 (`feat(hero): add looping butterfly wordmark`), commit เวลา 2026-11-21 18:11:41 +07.
-- Vercel Production deployment ล่าสุดคือ `dpl_6y6nvSpn9K7xyxysH98NjzZVn6LE`, สถานะ `READY`, ใช้ SHA เดียวกับ `main`; พร้อมเวลา 2026-11-21 11:12:26Z. Public alias คือ https://kab-kra-bue.vercel.app.
-- Read-only GET smoke ที่ public alias เมื่อ 2026-11-21: `/`, `/privacy/`, `/manifest.webmanifest`, `/sw.js`, `/sitemap.xml` และ `/robots.txt` ตอบ HTTP 200 ทั้งหมด. Immutable deployment URL ตอบ 302 ไป Vercel SSO เมื่อเรียกโดยไม่ยืนยันตัวตน จึงใช้ public alias เป็นหลักฐานการเข้าถึงสาธารณะ.
-- `public/sw.js` บน `origin/main` และ `/sw.js` บน Production ใช้ cache namespace `kabkrabue-v8`.
-- PR #17 รวมเอฟเฟกต์ Butterfly Wordmark ไว้ใน `main` และ deployment Production ปัจจุบันแล้ว. การอัปเดตเอกสารรอบนี้ไม่แก้ source/configuration, ไม่เปลี่ยน OG image, และไม่ได้ merge หรือ deploy Production.
+- `origin/main` อยู่ที่ `efca8dcda0a3bf5678e1f32f88ede2da49e66ae1` (merge PR #20); PR #21 (`chore(security): remediate transitive npm advisories`) และ PR #20 (`feat: seasonal fireworks and snowfall for Celestial Timepiece`) ถูก merge แล้ว. ก่อนเปิด PR อัปเดตเอกสารนี้ ไม่พบ issue หรือ PR งานอื่นที่เปิดอยู่.
+- GitHub check runs บน head ของ PR #20 และ #21 ผ่านครบ 3/3: Website quality, dependency review และ Vercel Preview Comments. Vercel status บน commit `main` ปัจจุบันรายงาน `success` / `Deployment has completed`.
+- Read-only GET smoke บน public alias https://kab-kra-bue.vercel.app: `/`, `/privacy/`, `/manifest.webmanifest`, `/sw.js`, `/sitemap.xml` และ `/robots.txt` ตอบ HTTP 200. `public/sw.js` บน `main` และ `/sw.js` บน Production ใช้ app-shell cache `kabkrabue-v9`.
+- ตรวจทวนใน clean install รอบนี้ผ่าน: `npm ci`, `npm run security` (0 vulnerabilities), `npm run lint`, `npm run typecheck`, `npm run test:clock`, root build/export verifier และ `GITHUB_PAGES=true` build/export verifier. npm ยังเตือนว่า ESLint 9.39.5 หมดช่วง support แล้ว.
+- การตรวจ Production รอบนี้จำกัดอยู่ที่ deployment status และ HTTP GET; ไม่ได้รัน browser/visual/offline/screen-reader QA, ทดสอบอุปกรณ์จริง, ตรวจ security headers ปัจจุบัน หรือทำ Lighthouse/field measurement. รายละเอียด QA ก่อนหน้าด้านล่างเป็นหลักฐาน historical ตามวันที่ที่ระบุ ไม่ใช่ผลทดสอบรอบนี้.
 
 ### หลักฐาน QA ก่อนหน้า — Celestial release (PR #12 / Production SHA `73eb58c`; ตรวจ 2026-11-20)
 
@@ -38,7 +38,7 @@
 ### 3. Preserve current product, PWA, and deployment contracts
 
 - [x] Preserve existing Gallery, Shorts, navigation destinations, Hero video/poster behavior, village stories, community data, location coordinates, contact/social links, SEO metadata intent, static export, Vercel root hosting, GitHub Pages `/KabKraBue/` base path, PWA offline behavior, privacy fallback, video exclusions, and Range-request behavior. Browser-smoked Gallery filter/lightbox and Shorts click-to-load; no `src/data`, `public/images`, or `public/videos` changes were made.
-- [x] Treat updated PWA icon resources as app-shell assets; at the Celestial release, the service-worker namespace was bumped to `kabkrabue-v7`, obsolete caches in this application's namespace alone were removed, and large videos/Range requests remained excluded. A later app-shell update superseded that cache name; current main and Production use `kabkrabue-v8` (verified above).
+- [x] Treat updated PWA icon resources as app-shell assets; at the Celestial release, the service-worker namespace was bumped to `kabkrabue-v7`, obsolete caches in this application's namespace alone were removed, and large videos/Range requests remained excluded. Later app-shell updates superseded that cache name; current `main` and Production use `kabkrabue-v9` (verified in the 2026-12-30 status above).
 
 ### 4. Verification, evidence, and review delivery
 
@@ -83,7 +83,7 @@
 - [ ] ทำ manual contrast sampling บน gradients: axe ทำเครื่องหมาย `color-contrast` เป็น incomplete บน Home 68 nodes ใน root/Pages, nested install dialog 69/69 และ gallery lightbox 95/97 (root/Pages); จำนวนขึ้นกับ state/DOM และไม่ใช่ violations หรือผล pass
 - [ ] ตรวจ captions ของ Story video ทั้ง 5 รายการ: พบ AAC audio track ใน 2 คลิป (`story-02.mp4`, `people-section.mp4`) และอีก 3 คลิปไม่มี audio track; STT ไม่พบ speech segments แต่ต้องฟังโดยมนุษย์ก่อนสรุปและไม่สร้าง transcript อัตโนมัติ
 - [ ] ทำ screen-reader/real-device testing และ Lighthouse/field measurement ในสภาพแวดล้อมที่เหมาะสม; local Chromium metrics ไม่ใช่ Lighthouse หรือ field data
-- [x] ตรวจ Production ล่าสุดแบบ read-only เมื่อ 2026-11-21: Vercel รายงาน `READY` บน SHA `8d6f99a`; GET smoke ของ Home, Privacy, manifest, service worker, sitemap และ robots ผ่าน HTTP 200; `sw.js` ใช้ cache `kabkrabue-v8`. รายละเอียดอยู่ในสถานะ main/Production ด้านบน; ไม่ได้เปลี่ยน Production
+- [x] หลักฐาน Production historical ณ 2026-11-21: Vercel รายงาน `READY` บน SHA `8d6f99a`; GET smoke ของ Home, Privacy, manifest, service worker, sitemap และ robots ผ่าน HTTP 200; `sw.js` ใช้ cache `kabkrabue-v8`. สถานะปัจจุบันให้ดู snapshot 2026-12-30 ด้านบน; รายการนี้ไม่ใช่ผลตรวจรอบล่าสุด
 
 ## 5. หลักฐาน quality pass ก่อนหน้าและประวัติ
 
@@ -100,6 +100,6 @@
 
 - [x] เพิ่มผีเสื้อ SVG สองตัวเคลื่อนไหวเป็นวงรอบข้อความ `KabKraBue` บนหน้าแรก โดยคงข้อความและฟอนต์เดิม อ่านได้ชัด ไม่บดบังตัวอักษร และกลมกลืนกับโทนหรูอบอุ่นของ Hero
 - [x] ทำเอฟเฟกต์ให้เบาและ responsive: ใช้ CSS transform/opacity, ไม่มี dependency หรือ network asset ใหม่, ไม่ทำให้หน้าจอมือถือกว้างล้น; ใช้ Hero motion gate เดิม และหยุดเป็นภาพนิ่งเมื่อเปิด Reduce Motion หรือ Data Saver
-- [x] คง semantics/accessibility ของ heading, Hero video/poster, static export/basePath, navigation และ Service Worker; PR #17 ถูก merge เป็น `8d6f99a` และ Vercel Production deployment บน SHA นี้เป็น `READY` ตามหลักฐานปัจจุบันด้านบน
+- [x] คง semantics/accessibility ของ heading, Hero video/poster, static export/basePath, navigation และ Service Worker; PR #17 ถูก merge เป็น `8d6f99a` และมี Production deployment ตามหลักฐาน historical ของวันที่ 2026-11-21; สถานะ deployment ปัจจุบันอ้างอิง snapshot ด้านบน
 - [x] รัน lint, typecheck, test:clock, security, root build/verify และ GitHub Pages build/verify บน feature branch
 - หลักฐาน browser (2026-11-21): Chromium/CDP ตรวจครบ 41 ตำแหน่งในแต่ละรอบบินที่ 360×560 และ 375×560 โดยไม่ชน wordmark/คำบรรยาย; 390×844 และ 1440×900 ไม่พบการชนข้อความหรือ horizontal overflow. Reduce Motion และจำลอง Data Saver ที่ 360×560/375×560 คงผีเสื้อสองตัวเป็นภาพนิ่ง; browser/page errors = 0.

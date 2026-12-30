@@ -1,13 +1,13 @@
 # KabKraBue — Audit and Remediation Report
 
-## Current main and Production status (checked 2026-11-21)
+## Current main and Production status (checked 2026-12-30)
 
-- Current `origin/main` is `8d6f99a69bc6bdef8975dab56ee0b1df8f4d348c`, the merge commit for PR #17 (`feat(hero): add looping butterfly wordmark`), recorded at 2026-11-21 11:11:41Z (18:11:41 +07).
-- Vercel's latest Production deployment is `dpl_6y6nvSpn9K7xyxysH98NjzZVn6LE`, state `READY`, built from the same SHA. Vercel recorded it ready at 2026-11-21 11:12:26Z; deployment URL [kab-kra-89xn7k6v8-obixconfig.vercel.app](https://kab-kra-89xn7k6v8-obixconfig.vercel.app), with public alias [kab-kra-bue.vercel.app](https://kab-kra-bue.vercel.app).
-- Read-only GET smoke against the public alias returned HTTP 200 for `/`, `/privacy/`, `/manifest.webmanifest`, `/sw.js`, `/sitemap.xml`, and `/robots.txt`. Direct unauthenticated requests to the immutable deployment URL returned HTTP 302 to Vercel SSO, so the public alias is the basis for these HTTP checks.
-- Both `origin/main:public/sw.js` and the Production `/sw.js` response use cache namespace `kabkrabue-v8`.
-- PR #17's looping Butterfly Wordmark is present in the current `main` and Production deployment. This status refresh is documentation-only; it makes no application/configuration/OG-image changes and did not trigger a merge, deploy, or rollback.
-- This verification round checked deployment state and HTTP responses only; it did not repeat browser, visual, accessibility, offline, Lighthouse, or field-data testing. The detailed Celestial feature QA below is a historical snapshot from Production SHA `73eb58c` on 2026-11-20, not a claim about a fresh full QA run on current Production.
+- Current `origin/main` is `efca8dcda0a3bf5678e1f32f88ede2da49e66ae1`, the merge commit for PR #20 (`feat: seasonal fireworks and snowfall for Celestial Timepiece`). PR #21 (`chore(security): remediate transitive npm advisories`) was merged immediately before it. No other open issues or pull requests were listed before this documentation PR was opened.
+- GitHub check runs on PR #20 and PR #21 heads each completed successfully (3/3): Website quality, dependency review, and Vercel Preview Comments. The Vercel status on current `main` reports `success` / `Deployment has completed`.
+- Read-only GET smoke against the public alias [kab-kra-bue.vercel.app](https://kab-kra-bue.vercel.app) returned HTTP 200 for `/`, `/privacy/`, `/manifest.webmanifest`, `/sw.js`, `/sitemap.xml`, and `/robots.txt`.
+- Both `origin/main:public/sw.js` and the Production `/sw.js` response use app-shell cache `kabkrabue-v9`.
+- A fresh local verification on current source passed `npm ci`, `npm run security` (0 vulnerabilities), `npm run lint`, `npm run typecheck`, `npm run test:clock`, root build/export verification, and GitHub Pages base-path build/export verification. npm emits a warning that ESLint 9.39.5 is no longer supported.
+- This current round verified Vercel's GitHub status, the public HTTP endpoints above, and the service-worker cache version. It did not repeat current-production browser/visual/accessibility/offline checks, inspect current response security headers, or run Lighthouse/field measurements. The detailed Celestial feature QA below is a historical snapshot from Production SHA `73eb58c` on 2026-11-20, not a claim about a fresh full QA run on current Production.
 
 ## Historical Celestial Production QA snapshot — PR #12 / SHA `73eb58c` (checked 2026-11-20)
 

@@ -65,11 +65,12 @@ GITHUB_PAGES=true npm run verify:export
 ## PWA และ third-party content
 
 - Manifest สร้างแบบ static ที่ `src/app/manifest.ts`; service worker อยู่ใน `public/sw.js`
-- Worker ใช้ cache namespace `kabkrabue-*` (current app shell `kabkrabue-v7`), ลบเฉพาะ cache ของตัวเอง, จำกัด path scope, ใช้ stale-while-revalidate สำหรับ same-origin assets และจำกัด dynamic cache ไว้ไม่เกิน 100 entries แยกจาก app shell
+- Worker ใช้ cache namespace `kabkrabue-*` (current app shell `kabkrabue-v9`), ลบเฉพาะ cache ของตัวเอง, จำกัด path scope, ใช้ stale-while-revalidate สำหรับ same-origin assets และจำกัด dynamic cache ไว้ไม่เกิน 100 entries แยกจาก app shell
 - App shell สำหรับ Home/Privacy/manifest/icons ไม่ถูก eviction จากการจำกัด dynamic cache; worker ไม่ intercept/cache วิดีโอหรือ Range requests
 - App shell cache ครอบคลุม Home และ Privacy; navigation เป็น network-first พร้อม offline fallback
 - ปรับ shell/cache behavior แล้วให้เพิ่มค่า `CACHE` ใน `public/sw.js`
 - Celestial clock tests exercise Bangkok-time timezone independence, countdown/year-rollover boundaries and year progress without a new runtime dependency.
+- Celestial Timepiece แสดงเอฟเฟกต์หิมะและดอกไม้ไฟในช่วง 7 วันก่อนปีใหม่และช่วงฉลองเที่ยงคืน; เอฟเฟกต์ตกแต่งนี้เคารพ Reduced Motion และ Data Saver motion gate.
 - Shorts เป็น thumbnail-first; YouTube iframe ถูกสร้างหลังผู้ใช้กดเล่นเท่านั้น
 - Privacy page อธิบาย YouTube thumbnail/player, OpenStreetMap, external links และ PWA cache; อัปเดตเมื่อเพิ่มบริการ third-party
 
