@@ -116,6 +116,10 @@ expect(!findMeta(notFoundHtml, "property", "og:url"), "404 must not inherit a ho
 expect(homeHtml.includes("schema.org"), "Home must contain the Place JSON-LD structured data");
 expect(!privacyHtml.includes("schema.org"), "Privacy must not inherit Place JSON-LD structured data");
 expect(!notFoundHtml.includes("schema.org"), "404 must not inherit Place JSON-LD structured data");
+expect(homeHtml.includes('id="weather"'), "Home must include the weather card");
+expect(homeHtml.includes("ข้อมูลจาก Open-Meteo"), "Home weather card must include Open-Meteo attribution");
+expect(privacyHtml.includes("session storage"), "Privacy must disclose temporary weather caching");
+expect(privacyHtml.includes("Open-Meteo Free API"), "Privacy must identify the weather provider and free-tier scope");
 
 const manifestIcons = exportedManifest.icons ?? [];
 const requiredIcons = [
@@ -134,7 +138,7 @@ for (const [assetPath, purpose] of requiredIcons) {
     localFileForUrl(icon.src, "src");
   }
 }
-expect(serviceWorker.includes('const CACHE = "kabkrabue-v9"'), "Service worker must use the kabkrabue-v9 app-shell cache");
+expect(serviceWorker.includes('const CACHE = "kabkrabue-v10"'), "Service worker must use the kabkrabue-v10 app-shell cache");
 for (const assetPath of ["/brand/kabkrabue-app-icon.svg", "/brand/kabkrabue-celestial-mark.svg", "/icons/icon-192-maskable.png", "/icons/icon-512-maskable.png"]) {
   expect(serviceWorker.includes(`withBasePath("${assetPath}")`), `Service-worker app shell must include basePath-safe ${assetPath}`);
 }

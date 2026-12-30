@@ -8,6 +8,14 @@
 - ตรวจทวนใน clean install รอบนี้ผ่าน: `npm ci`, `npm run security` (0 vulnerabilities), `npm run lint`, `npm run typecheck`, `npm run test:clock`, root build/export verifier และ `GITHUB_PAGES=true` build/export verifier. npm ยังเตือนว่า ESLint 9.39.5 หมดช่วง support แล้ว.
 - การตรวจ Production รอบนี้จำกัดอยู่ที่ deployment status และ HTTP GET; ไม่ได้รัน browser/visual/offline/screen-reader QA, ทดสอบอุปกรณ์จริง, ตรวจ security headers ปัจจุบัน หรือทำ Lighthouse/field measurement. รายละเอียด QA ก่อนหน้าด้านล่างเป็นหลักฐาน historical ตามวันที่ที่ระบุ ไม่ใช่ผลทดสอบรอบนี้.
 
+### Follow-on — Homepage weather card (feature branch; not yet merged/deployed)
+
+- [x] เพิ่มการ์ดอากาศหลัง Hero ด้วย Open-Meteo Free แบบ client-side โดยใช้พิกัดหมู่บ้านที่มีอยู่ซึ่งเป็นตำแหน่งโดยประมาณ; ไม่ใช้ geolocation และไม่อ้างว่าเป็นสถานีตรวจวัด
+- [x] แสดงอุณหภูมิ/สภาพอากาศ/รู้สึกเหมือน/ความชื้น/ลม/ฝน พร้อม loading, error, refresh และ stale-cache states; browser QA พบ API ข้อมูลจริงแสดงได้, ทดสอบจำลอง API ล้มเหลวแล้วยังแสดงอุณหภูมิจาก cache พร้อมข้อความ stale; การ์ดเรียงเป็น 2×2 ที่ 390px และ responsive layout บน desktop
+- [x] Cache current weather ใน sessionStorage ไม่เกิน 30 นาที; อัปเดต PWA shell เป็น `kabkrabue-v10`; weather tests ผ่าน และ root/GitHub Pages static export ผ่าน verifier (56 responsive image candidates)
+- [x] ระบุใน Privacy/README/TODO เรื่องพิกัดที่ส่ง provider, metadata/IP, no GPS, cache, Open-Meteo non-commercial free-tier scope และ attribution CC BY 4.0 รวมการแปลและปัดค่าที่เปลี่ยนจากข้อมูลต้นฉบับ
+- [ ] เปิด PR เพื่อ review หลัง checks ผ่าน; ยังไม่มีการอนุมัติให้ merge หรือ deploy งานนี้
+
 ### หลักฐาน QA ก่อนหน้า — Celestial release (PR #12 / Production SHA `73eb58c`; ตรวจ 2026-11-20)
 
 - GitHub checks ของ PR #12 ก่อน merge ผ่าน 3/3: Website quality, Vercel deployment และ Vercel Preview Comments. Preview status เป็น Ready แต่ direct unauthenticated request ได้ HTTP 302 ไป Vercel SSO จึงไม่ได้ตรวจเนื้อหาบน Preview โดยตรง

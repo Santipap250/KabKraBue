@@ -29,6 +29,7 @@ npm run lint
 npm run typecheck
 npm run security
 npm run test:clock
+npm run test:weather
 npm run build
 npm run verify:export
 GITHUB_PAGES=true npm run build
@@ -65,14 +66,16 @@ GITHUB_PAGES=true npm run verify:export
 ## PWA และ third-party content
 
 - Manifest สร้างแบบ static ที่ `src/app/manifest.ts`; service worker อยู่ใน `public/sw.js`
-- Worker ใช้ cache namespace `kabkrabue-*` (current app shell `kabkrabue-v9`), ลบเฉพาะ cache ของตัวเอง, จำกัด path scope, ใช้ stale-while-revalidate สำหรับ same-origin assets และจำกัด dynamic cache ไว้ไม่เกิน 100 entries แยกจาก app shell
+- Worker ใช้ cache namespace `kabkrabue-*` (current app shell `kabkrabue-v10`), ลบเฉพาะ cache ของตัวเอง, จำกัด path scope, ใช้ stale-while-revalidate สำหรับ same-origin assets และจำกัด dynamic cache ไว้ไม่เกิน 100 entries แยกจาก app shell
 - App shell สำหรับ Home/Privacy/manifest/icons ไม่ถูก eviction จากการจำกัด dynamic cache; worker ไม่ intercept/cache วิดีโอหรือ Range requests
 - App shell cache ครอบคลุม Home และ Privacy; navigation เป็น network-first พร้อม offline fallback
 - ปรับ shell/cache behavior แล้วให้เพิ่มค่า `CACHE` ใน `public/sw.js`
 - Celestial clock tests exercise Bangkok-time timezone independence, countdown/year-rollover boundaries and year progress without a new runtime dependency.
 - Celestial Timepiece แสดงเอฟเฟกต์หิมะและดอกไม้ไฟในช่วง 7 วันก่อนปีใหม่และช่วงฉลองเที่ยงคืน; เอฟเฟกต์ตกแต่งนี้เคารพ Reduced Motion และ Data Saver motion gate.
 - Shorts เป็น thumbnail-first; YouTube iframe ถูกสร้างหลังผู้ใช้กดเล่นเท่านั้น
-- Privacy page อธิบาย YouTube thumbnail/player, OpenStreetMap, external links และ PWA cache; อัปเดตเมื่อเพิ่มบริการ third-party
+- Weather card เรียก Open-Meteo Free API ฝั่ง client ด้วยพิกัดหมู่บ้านที่ประมาณไว้ ไม่ใช้ geolocation; เก็บข้อมูลใน `sessionStorage` ของแท็บไม่เกิน 30 นาที มีปุ่ม refresh, stale-data fallback และ attribution พร้อม CC BY 4.0/การระบุการแปลและปัดอุณหภูมิ
+- Open-Meteo Free API จำกัดไว้สำหรับการใช้งานที่ไม่ใช่เชิงพาณิชย์และมีเพดาน 10,000 calls/day; คง attribution และตรวจเงื่อนไขก่อนเปลี่ยนลักษณะการใช้งาน. Privacy page ระบุพิกัดที่ส่งให้ provider, metadata/IP ที่ provider อาจเห็น, การไม่ขอ GPS และ cache ชั่วคราว
+- Privacy page อธิบาย YouTube thumbnail/player, OpenStreetMap, Open-Meteo, external links และ PWA cache; อัปเดตเมื่อเพิ่มบริการ third-party
 
 ## Design system
 
@@ -80,7 +83,7 @@ Tokens/typography อยู่ใน `tailwind.config.ts` และ `src/styles/
 
 ## Quality checks / ข้อควรทราบ
 
-ก่อน merge/deploy ให้รัน `npm ci`, `npm run security`, `npm run lint`, `npm run typecheck`, `npm run test:clock`, root build+`npm run verify:export` และ `GITHUB_PAGES=true` build+verifier; ทดสอบ `/`, `/privacy/`, custom `404.html`, basePath, media, gallery/lightbox, navigation, PWA/offline, celestial clock และ short/mobile widths. GitHub Actions รัน checks ชุดนี้บน PR ที่ target `main`; การอัปเดต feature branch ที่มี PR จะรันทดสอบผ่าน `pull_request` event โดยไม่เปิด push workflow ซ้ำ. axe `incomplete` บน gradient/video ต้องอ่านว่าเป็น manual review ไม่ใช่ pass/violation. ดูผลจริงใน [`docs/PROJECT_AUDIT.md`](docs/PROJECT_AUDIT.md); ดูภาพ Before/After ใน [`docs/SCREENSHOTS.md`](docs/SCREENSHOTS.md).
+ก่อน merge/deploy ให้รัน `npm ci`, `npm run security`, `npm run lint`, `npm run typecheck`, `npm run test:clock`, `npm run test:weather`, root build+`npm run verify:export` และ `GITHUB_PAGES=true` build+verifier; ทดสอบ `/`, `/privacy/`, custom `404.html`, basePath, media, gallery/lightbox, navigation, PWA/offline, celestial clock, weather loading/error/cache/refresh และ short/mobile widths. GitHub Actions รัน checks ชุดนี้บน PR ที่ target `main`; การอัปเดต feature branch ที่มี PR จะรันทดสอบผ่าน `pull_request` event โดยไม่เปิด push workflow ซ้ำ. axe `incomplete` บน gradient/video ต้องอ่านว่าเป็น manual review ไม่ใช่ pass/violation. ดูผลจริงใน [`docs/PROJECT_AUDIT.md`](docs/PROJECT_AUDIT.md); ดูภาพ Before/After ใน [`docs/SCREENSHOTS.md`](docs/SCREENSHOTS.md).
 
 หลังเพิ่ม scoped override สำหรับ `minimatch` ใน TypeScript-ESLint tree, `npm ci` และ `npm run security` ผ่านโดยไม่พบ vulnerabilities. npm ยังเตือนว่า `eslint@9.39.5` ไม่ได้รับการ support แล้ว; การอัปเกรด ESLint/Next ควรวางแผนแยกโดยไม่ฝืน peer range ของ `eslint-config-next`.
 
