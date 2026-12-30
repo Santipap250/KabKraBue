@@ -2,7 +2,7 @@
 
 ## สถานะ main และ Production ล่าสุด (ตรวจ 2026-12-30)
 
-- `origin/main` อยู่ที่ `efca8dcda0a3bf5678e1f32f88ede2da49e66ae1` (merge PR #20); PR #21 (`chore(security): remediate transitive npm advisories`) และ PR #20 (`feat: seasonal fireworks and snowfall for Celestial Timepiece`) ถูก merge แล้ว. ก่อนเปิด PR อัปเดตเอกสารนี้ ไม่พบ issue หรือ PR งานอื่นที่เปิดอยู่.
+- Branch นี้อ้างอิง `origin/main` commit `ac9f2f4` หลัง merge PR #22 (status refresh); PR #20 และ #21 ถูก merge ก่อนหน้านั้น. PR #23 เพิ่ม homepage weather card เปิดเพื่อ review แล้ว; checks กำลังทำงาน และยังไม่มีการ merge/deploy feature นี้.
 - GitHub check runs บน head ของ PR #20 และ #21 ผ่านครบ 3/3: Website quality, dependency review และ Vercel Preview Comments. Vercel status บน commit `main` ปัจจุบันรายงาน `success` / `Deployment has completed`.
 - Read-only GET smoke บน public alias https://kab-kra-bue.vercel.app: `/`, `/privacy/`, `/manifest.webmanifest`, `/sw.js`, `/sitemap.xml` และ `/robots.txt` ตอบ HTTP 200. `public/sw.js` บน `main` และ `/sw.js` บน Production ใช้ app-shell cache `kabkrabue-v9`.
 - ตรวจทวนใน clean install รอบนี้ผ่าน: `npm ci`, `npm run security` (0 vulnerabilities), `npm run lint`, `npm run typecheck`, `npm run test:clock`, root build/export verifier และ `GITHUB_PAGES=true` build/export verifier. npm ยังเตือนว่า ESLint 9.39.5 หมดช่วง support แล้ว.
@@ -14,7 +14,7 @@
 - [x] แสดงอุณหภูมิ/สภาพอากาศ/รู้สึกเหมือน/ความชื้น/ลม/ฝน พร้อม loading, error, refresh และ stale-cache states; browser QA พบ API ข้อมูลจริงแสดงได้, ทดสอบจำลอง API ล้มเหลวแล้วยังแสดงอุณหภูมิจาก cache พร้อมข้อความ stale; การ์ดเรียงเป็น 2×2 ที่ 390px และ responsive layout บน desktop
 - [x] Cache current weather ใน sessionStorage ไม่เกิน 30 นาที; อัปเดต PWA shell เป็น `kabkrabue-v10`; weather tests ผ่าน และ root/GitHub Pages static export ผ่าน verifier (56 responsive image candidates)
 - [x] ระบุใน Privacy/README/TODO เรื่องพิกัดที่ส่ง provider, metadata/IP, no GPS, cache, Open-Meteo non-commercial free-tier scope และ attribution CC BY 4.0 รวมการแปลและปัดค่าที่เปลี่ยนจากข้อมูลต้นฉบับ
-- [ ] เปิด PR เพื่อ review หลัง checks ผ่าน; ยังไม่มีการอนุมัติให้ merge หรือ deploy งานนี้
+- [x] เปิด [PR #23](https://github.com/Santipap250/KabKraBue/pull/23) เพื่อ review หลัง local checks ผ่าน; GitHub checks ยัง pending; ยังไม่มีการอนุมัติให้ merge หรือ deploy งานนี้
 
 ### หลักฐาน QA ก่อนหน้า — Celestial release (PR #12 / Production SHA `73eb58c`; ตรวจ 2026-11-20)
 
