@@ -2,19 +2,19 @@
 
 ## สถานะ main และ Production ล่าสุด (ตรวจ 2026-12-30)
 
-- Branch นี้อ้างอิง `origin/main` commit `ac9f2f4` หลัง merge PR #22 (status refresh); PR #20 และ #21 ถูก merge ก่อนหน้านั้น. PR #23 เพิ่ม homepage weather card เปิดเพื่อ review แล้ว; checks กำลังทำงาน และยังไม่มีการ merge/deploy feature นี้.
+- Branch นี้อ้างอิง `origin/main` commit `ac9f2f4` หลัง merge PR #22 (status refresh); PR #20 และ #21 ถูก merge ก่อนหน้านั้น. PR #23 เพิ่ม homepage weather card เปิดเพื่อ review และ checks ผ่านครบ 4/4 บน head `94b7e2f`; มี Vercel Preview แต่ยังไม่ merge เข้า main/Production.
 - GitHub check runs บน head ของ PR #20 และ #21 ผ่านครบ 3/3: Website quality, dependency review และ Vercel Preview Comments. Vercel status บน commit `main` ปัจจุบันรายงาน `success` / `Deployment has completed`.
 - Read-only GET smoke บน public alias https://kab-kra-bue.vercel.app: `/`, `/privacy/`, `/manifest.webmanifest`, `/sw.js`, `/sitemap.xml` และ `/robots.txt` ตอบ HTTP 200. `public/sw.js` บน `main` และ `/sw.js` บน Production ใช้ app-shell cache `kabkrabue-v9`.
 - ตรวจทวนใน clean install รอบนี้ผ่าน: `npm ci`, `npm run security` (0 vulnerabilities), `npm run lint`, `npm run typecheck`, `npm run test:clock`, root build/export verifier และ `GITHUB_PAGES=true` build/export verifier. npm ยังเตือนว่า ESLint 9.39.5 หมดช่วง support แล้ว.
 - การตรวจ Production รอบนี้จำกัดอยู่ที่ deployment status และ HTTP GET; ไม่ได้รัน browser/visual/offline/screen-reader QA, ทดสอบอุปกรณ์จริง, ตรวจ security headers ปัจจุบัน หรือทำ Lighthouse/field measurement. รายละเอียด QA ก่อนหน้าด้านล่างเป็นหลักฐาน historical ตามวันที่ที่ระบุ ไม่ใช่ผลทดสอบรอบนี้.
 
-### Follow-on — Homepage weather card (feature branch; not yet merged/deployed)
+### Follow-on — Homepage weather card (feature branch; not yet merged to main/Production)
 
 - [x] เพิ่มการ์ดอากาศหลัง Hero ด้วย Open-Meteo Free แบบ client-side โดยใช้พิกัดหมู่บ้านที่มีอยู่ซึ่งเป็นตำแหน่งโดยประมาณ; ไม่ใช้ geolocation และไม่อ้างว่าเป็นสถานีตรวจวัด
 - [x] แสดงอุณหภูมิ/สภาพอากาศ/รู้สึกเหมือน/ความชื้น/ลม/ฝน พร้อม loading, error, refresh และ stale-cache states; browser QA พบ API ข้อมูลจริงแสดงได้, ทดสอบจำลอง API ล้มเหลวแล้วยังแสดงอุณหภูมิจาก cache พร้อมข้อความ stale; การ์ดเรียงเป็น 2×2 ที่ 390px และ responsive layout บน desktop
 - [x] Cache current weather ใน sessionStorage ไม่เกิน 30 นาที; อัปเดต PWA shell เป็น `kabkrabue-v10`; weather tests ผ่าน และ root/GitHub Pages static export ผ่าน verifier (56 responsive image candidates)
 - [x] ระบุใน Privacy/README/TODO เรื่องพิกัดที่ส่ง provider, metadata/IP, no GPS, cache, Open-Meteo non-commercial free-tier scope และ attribution CC BY 4.0 รวมการแปลและปัดค่าที่เปลี่ยนจากข้อมูลต้นฉบับ
-- [x] เปิด [PR #23](https://github.com/Santipap250/KabKraBue/pull/23) เพื่อ review หลัง local checks ผ่าน; GitHub checks ยัง pending; ยังไม่มีการอนุมัติให้ merge หรือ deploy งานนี้
+- [x] เปิด [PR #23](https://github.com/Santipap250/KabKraBue/pull/23) เพื่อ review; GitHub checks ผ่านครบ 4/4 และ Vercel Preview deploy สำเร็จ; ยังไม่มีการอนุมัติให้ merge หรือ deploy เข้า Production
 
 ### หลักฐาน QA ก่อนหน้า — Celestial release (PR #12 / Production SHA `73eb58c`; ตรวจ 2026-11-20)
 
