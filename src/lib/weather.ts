@@ -23,6 +23,19 @@ export interface WeatherReading {
   observedAtLocal: string;
 }
 
+export const WEATHER_CACHE_TTL_MS = 30 * 60 * 1000;
+
+export interface WeatherCacheStatus {
+  expiresAt: number;
+  isFresh: boolean;
+}
+
+export function getWeatherCacheStatus(fetchedAt: number, now: number): WeatherCacheStatus {
+  const validTimestamps = Number.isFinite(fetchedAt) && Number.isFinite(now) && fetchedAt >= 0 && fetchedAt <= now;
+  const expiresAt = validTimestamps ? fetchedAt + WEATHER_CACHE_TTL_MS : now;
+  return { expiresAt, isFresh: validTimestamps && now < expiresAt };
+}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 

@@ -13,7 +13,13 @@ const compiled = ts.transpileModule(source, {
 }).outputText;
 const loaded = { exports: {} };
 new Function("exports", "require", "module", compiled)(loaded.exports, require, loaded);
-const { getWeatherCondition, parseWeatherApiResponse, parseWeatherReading } = loaded.exports;
+const {
+  getWeatherCacheStatus,
+  getWeatherCondition,
+  parseWeatherApiResponse,
+  parseWeatherReading,
+  WEATHER_CACHE_TTL_MS,
+} = loaded.exports;
 
 const sample = {
   current: {
@@ -48,6 +54,19 @@ assert.throws(() => parseWeatherApiResponse({ current: { ...sample.current, temp
 assert.throws(() => parseWeatherReading({ ...parseWeatherApiResponse(sample), humidityPercent: 101 }), /unexpected format/);
 assert.throws(() => parseWeatherReading({ ...parseWeatherApiResponse(sample), observedAtLocal: "not-a-date" }), /unexpected format/);
 
+const now = 1_000_000_000;
+assert.deepEqual(getWeatherCacheStatus(now - WEATHER_CACHE_TTL_MS + 1, now), {
+  expiresAt: now + 1,
+  isFresh: true,
+});
+assert.deepEqual(getWeatherCacheStatus(now - WEATHER_CACHE_TTL_MS, now), {
+  expiresAt: now,
+  isFresh: false,
+});
+assert.equal(getWeatherCacheStatus(now - WEATHER_CACHE_TTL_MS - 1, now).isFresh, false);
+assert.equal(getWeatherCacheStatus(now + 1, now).isFresh, false);
+
 console.log("PASS: Open-Meteo current payload validation and local timestamp");
 console.log("PASS: representative WMO codes map to Thai labels and icon kinds");
 console.log("PASS: malformed, missing, and out-of-range values are rejected");
+console.log("PASS: cache expiry is anchored to fetchedAt and expires exactly at the TTL");
