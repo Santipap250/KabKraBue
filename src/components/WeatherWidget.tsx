@@ -17,10 +17,10 @@ import {
 } from "lucide-react";
 import { villageCoordinates } from "@/lib/map";
 import {
+  readWeatherCache,
   getWeatherCacheStatus,
   getWeatherCondition,
   parseWeatherApiResponse,
-  parseWeatherReading,
   WEATHER_CACHE_TTL_MS,
   type WeatherKind,
   type WeatherReading,
@@ -29,20 +29,9 @@ import {
 const WEATHER_CACHE_KEY = "kabkrabue-weather-v1";
 const WEATHER_URL = "https://api.open-meteo.com/v1/forecast";
 
-interface CachedWeather {
-  fetchedAt: number;
-  reading: WeatherReading;
-}
-
-function readCachedWeather(): CachedWeather | null {
+function readCachedWeather() {
   try {
-    const raw = window.sessionStorage.getItem(WEATHER_CACHE_KEY);
-    if (!raw) return null;
-    const saved: unknown = JSON.parse(raw);
-    if (typeof saved !== "object" || saved === null || Array.isArray(saved)) return null;
-    const entry = saved as Record<string, unknown>;
-    if (typeof entry.fetchedAt !== "number" || !Number.isFinite(entry.fetchedAt)) return null;
-    return { fetchedAt: entry.fetchedAt, reading: parseWeatherReading(entry.reading) };
+    return readWeatherCache(window.sessionStorage, WEATHER_CACHE_KEY, Date.now());
   } catch {
     return null;
   }
@@ -143,6 +132,15 @@ export function WeatherWidget() {
 
       const cached = readCachedWeather();
       if (cached) commitReading(cached.reading, cached.fetchedAt);
+      else if (readingRef.current && readingFetchedAtRef.current !== null) {
+        const previousStatus = getWeatherCacheStatus(readingFetchedAtRef.current, Date.now());
+        if (!previousStatus.isFresh) {
+          readingRef.current = null;
+          readingFetchedAtRef.current = null;
+          setReading(null);
+          setIsStale(false);
+        }
+      }
       const fetchedAt = cached?.fetchedAt ?? readingFetchedAtRef.current;
       const cacheStatus = fetchedAt === null ? null : getWeatherCacheStatus(fetchedAt, Date.now());
 
@@ -215,12 +213,17 @@ export function WeatherWidget() {
       else clearRefreshTimer();
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
+    const onPageShow = () => {
+      if (document.visibilityState === "visible") void loadWeather();
+    };
+    window.addEventListener("pageshow", onPageShow);
 
     return () => {
       disposed = true;
       controller?.abort();
       clearRefreshTimer();
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("pageshow", onPageShow);
     };
   }, [retryKey]);
 

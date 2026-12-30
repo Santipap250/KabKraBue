@@ -36,6 +36,16 @@ export function getWeatherCacheStatus(fetchedAt: number, now: number): WeatherCa
   return { expiresAt, isFresh: validTimestamps && now < expiresAt };
 }
 
+export interface WeatherCacheStorage {
+  getItem(key: string): string | null;
+  removeItem(key: string): void;
+}
+
+export interface CachedWeather {
+  fetchedAt: number;
+  reading: WeatherReading;
+}
+
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
@@ -70,6 +80,42 @@ export function parseWeatherReading(value: unknown): WeatherReading {
   }
 
   return reading;
+}
+
+export function readWeatherCache(
+  storage: WeatherCacheStorage,
+  key: string,
+  now: number,
+): CachedWeather | null {
+  let raw: string | null;
+  try {
+    raw = storage.getItem(key);
+  } catch {
+    return null;
+  }
+  if (raw === null) return null;
+
+  const removeEntry = () => {
+    try {
+      storage.removeItem(key);
+    } catch {
+      // The weather widget remains usable when browser storage is unavailable.
+    }
+  };
+
+  try {
+    const saved: unknown = JSON.parse(raw);
+    if (!isRecord(saved) || !isFiniteNumber(saved.fetchedAt)) throw new Error("Invalid weather cache.");
+    const reading = parseWeatherReading(saved.reading);
+    if (!getWeatherCacheStatus(saved.fetchedAt, now).isFresh) {
+      removeEntry();
+      return null;
+    }
+    return { fetchedAt: saved.fetchedAt, reading };
+  } catch {
+    removeEntry();
+    return null;
+  }
 }
 
 export function parseWeatherApiResponse(payload: unknown): WeatherReading {

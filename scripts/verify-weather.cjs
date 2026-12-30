@@ -18,6 +18,7 @@ const {
   getWeatherCondition,
   parseWeatherApiResponse,
   parseWeatherReading,
+  readWeatherCache,
   WEATHER_CACHE_TTL_MS,
 } = loaded.exports;
 
@@ -66,7 +67,36 @@ assert.deepEqual(getWeatherCacheStatus(now - WEATHER_CACHE_TTL_MS, now), {
 assert.equal(getWeatherCacheStatus(now - WEATHER_CACHE_TTL_MS - 1, now).isFresh, false);
 assert.equal(getWeatherCacheStatus(now + 1, now).isFresh, false);
 
+const cacheKey = "weather-test";
+const makeStorage = (value) => {
+  const values = new Map(value === null ? [] : [[cacheKey, value]]);
+  return {
+    values,
+    getItem: (key) => values.get(key) ?? null,
+    removeItem: (key) => values.delete(key),
+  };
+};
+const validReading = parseWeatherApiResponse(sample);
+const freshCache = makeStorage(JSON.stringify({ fetchedAt: now - WEATHER_CACHE_TTL_MS + 1, reading: validReading }));
+assert.deepEqual(readWeatherCache(freshCache, cacheKey, now), {
+  fetchedAt: now - WEATHER_CACHE_TTL_MS + 1,
+  reading: validReading,
+});
+assert.equal(freshCache.values.has(cacheKey), true);
+
+for (const cachedValue of [
+  JSON.stringify({ fetchedAt: now - WEATHER_CACHE_TTL_MS, reading: validReading }),
+  JSON.stringify({ fetchedAt: now + 1, reading: validReading }),
+  JSON.stringify({ fetchedAt: now, reading: { ...validReading, humidityPercent: 101 } }),
+  "not-json",
+]) {
+  const expiredCache = makeStorage(cachedValue);
+  assert.equal(readWeatherCache(expiredCache, cacheKey, now), null);
+  assert.equal(expiredCache.values.has(cacheKey), false);
+}
+
 console.log("PASS: Open-Meteo current payload validation and local timestamp");
 console.log("PASS: representative WMO codes map to Thai labels and icon kinds");
 console.log("PASS: malformed, missing, and out-of-range values are rejected");
 console.log("PASS: cache expiry is anchored to fetchedAt and expires exactly at the TTL");
+console.log("PASS: expired, future-dated, and malformed session caches are removed");
