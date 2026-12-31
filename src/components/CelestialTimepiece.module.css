@@ -28,6 +28,7 @@
 .topline,
 .timeBlock,
 .dateBlock,
+.newYearGreeting,
 .countdown {
   position: relative;
   z-index: 1;
@@ -147,6 +148,74 @@
   font-size: 7px;
   letter-spacing: 0.11em;
   text-transform: uppercase;
+}
+
+.newYearGreeting {
+  position: relative;
+  margin: 2px 0 0;
+  color: #fffaf0;
+  font-family: var(--font-body), "IBM Plex Sans Thai", sans-serif;
+  font-size: clamp(24px, 6.5vw, 34px);
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  line-height: 1.2;
+  -webkit-text-stroke: 0.45px rgba(8, 13, 19, 0.9);
+  text-shadow: 0 2px 2px rgba(0, 0, 0, 0.95), 0 4px 10px rgba(0, 0, 0, 0.82), 0 0 18px rgba(241, 202, 126, 0.3);
+}
+
+.newYearGreeting::before,
+.newYearGreeting::after {
+  position: absolute;
+  top: 50%;
+  color: #f5d58d;
+  font-family: Georgia, serif;
+  font-size: 0.48em;
+  text-shadow: 0 0 9px rgba(255, 222, 154, 0.9);
+  transform: translateY(-50%);
+}
+
+.newYearGreeting::before {
+  left: -1.15em;
+  content: "✦";
+}
+
+.newYearGreeting::after {
+  right: -1.15em;
+  content: "✧";
+}
+
+.timepiece[data-active="true"][data-motion="on"][data-newyear-greeting="true"] .newYearGreeting {
+  animation: newYearGreetingEnter 760ms cubic-bezier(0.2, 0.72, 0.25, 1) both, newYearGreetingGlow 2.8s ease-in-out 760ms infinite alternate;
+}
+
+.timepiece[data-active="true"][data-motion="on"][data-newyear-greeting="true"] .newYearGreeting::before,
+.timepiece[data-active="true"][data-motion="on"][data-newyear-greeting="true"] .newYearGreeting::after {
+  animation: greetingSparkle 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes newYearGreetingEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(9px) scale(0.9);
+  }
+  72% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes newYearGreetingGlow {
+  from { text-shadow: 0 2px 2px rgba(0, 0, 0, 0.95), 0 4px 10px rgba(0, 0, 0, 0.82), 0 0 14px rgba(241, 202, 126, 0.22); }
+  to { text-shadow: 0 2px 2px rgba(0, 0, 0, 0.95), 0 4px 10px rgba(0, 0, 0, 0.82), 0 0 23px rgba(255, 218, 143, 0.58); }
+}
+
+@keyframes greetingSparkle {
+  from { opacity: 0.42; transform: translateY(-50%) scale(0.78) rotate(-12deg); }
+  to { opacity: 1; transform: translateY(-50%) scale(1.12) rotate(12deg); }
 }
 
 .dateBlock::after {
@@ -379,6 +448,7 @@
 
   .dateBlock { font-size: 7.5px; }
   .dateBlock > span { font-size: 6.5px; }
+  .newYearGreeting { font-size: clamp(23px, 7vw, 29px); }
   .countdown { gap: 9px; }
   .unit { gap: 2px; }
   .unit b { font-size: 11px; }
@@ -394,6 +464,7 @@
   .digitalTime { font-size: 42px; }
   .dateBlock { font-size: 9px; }
   .dateBlock > span { font-size: 7px; }
+  .newYearGreeting { font-size: 32px; }
   .unit b { font-size: 13px; }
   .unit > span:not(.srOnly) { font-size: 8px; }
 }
@@ -408,5 +479,8 @@
   .celebrationOverlay { display: none !important; }
   .firework::before,
   .firework::after,
-  .countdownValue { animation: none !important; }
+  .countdownValue,
+  .newYearGreeting,
+  .newYearGreeting::before,
+  .newYearGreeting::after { animation: none !important; }
 }

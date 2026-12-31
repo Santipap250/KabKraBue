@@ -66,6 +66,7 @@ export type CelestialClockSnapshot = {
   progress: number;
   isFinalMinute: boolean;
   isMidnightFinale: boolean;
+  isNewYearDay: boolean;
 };
 
 function getBangkokParts(instant: Date): BangkokParts {
@@ -121,5 +122,6 @@ export function getCelestialClockSnapshot(now: Date): CelestialClockSnapshot {
     progress: Math.max(0, Math.min(100, ((instantMs - yearStart) / (nextYear - yearStart)) * 100)),
     isFinalMinute: secondsToNewYear > 0 && secondsToNewYear <= 60,
     isMidnightFinale: parts.month === 1 && parts.day === 1 && parts.hour === 0 && parts.minute === 0 && parts.second < 15,
+    isNewYearDay: parts.month === 1 && parts.day === 1,
   };
 }

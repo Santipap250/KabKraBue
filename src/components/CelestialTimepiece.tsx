@@ -88,6 +88,7 @@ export function CelestialTimepiece({ motionEnabled }: CelestialTimepieceProps) {
   const dateTime = snapshot?.instantIso;
   const newYearSeason = Boolean(snapshot && (snapshot.secondsToNewYear <= 7 * 24 * 60 * 60 || snapshot.isMidnightFinale));
   const showNewYearFireworks = Boolean(snapshot && (snapshot.secondsToNewYear <= 15 || snapshot.isMidnightFinale));
+  const showNewYearGreeting = Boolean(snapshot?.isNewYearDay);
 
   return (
     <div className={styles.positioner}>
@@ -99,6 +100,7 @@ export function CelestialTimepiece({ motionEnabled }: CelestialTimepieceProps) {
         data-finale={snapshot?.isFinalMinute ? "true" : "false"}
         data-celebration={showNewYearFireworks ? "true" : "false"}
         data-newyear-season={newYearSeason ? "true" : "false"}
+        data-newyear-greeting={showNewYearGreeting ? "true" : "false"}
         className={styles.timepiece}
         role="group"
         aria-label="นาฬิกาและเวลานับถอยหลังสู่ปีใหม่ของประเทศไทย · Bangkok time and New Year countdown"
@@ -134,6 +136,12 @@ export function CelestialTimepiece({ motionEnabled }: CelestialTimepieceProps) {
           <time data-clock-date-thai dateTime={dateTime}>{snapshot?.thaiDate ?? "กำลังซิงก์เวลาไทย"}</time>
           <span data-clock-date-en lang="en">{snapshot?.englishDate ?? "SYNCING THAILAND TIME"}</span>
         </div>
+
+        {showNewYearGreeting && (
+          <p className={styles.newYearGreeting} lang="th" aria-label="สวัสดีปีใหม่">
+            <span>สวัสดีปีใหม่</span>
+          </p>
+        )}
 
         <div className={styles.countdown} role="group" aria-label="นับถอยหลังสู่ปีใหม่ · Countdown to New Year">
           {COUNTDOWN_UNITS.map((unit) => {

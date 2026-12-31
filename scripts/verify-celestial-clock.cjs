@@ -33,6 +33,8 @@ assert.equal(typeof bangkokNewYearInstant, "function");
 assert.equal(bangkokNewYearInstant(2027), Date.parse("2026-12-31T17:00:00.000Z"));
 assert.match(clockCss, /\.timepiece\[data-active="true"\]\[data-motion="on"\]\[data-celebration="true"\]\s+\.celebrationOverlay/);
 assert.match(clockCss, /\.timepiece\[data-active="true"\]\[data-motion="on"\]\[data-celebration="true"\]\s+\.firework::before,\s*\.timepiece\[data-active="true"\]\[data-motion="on"\]\[data-celebration="true"\]\s+\.firework::after\s*\{\s*animation:/);
+assert.match(clockCss, /data-newyear-greeting="true"\]\s+\.newYearGreeting\s*\{\s*animation:/);
+assert.match(clockCss, /prefers-reduced-motion:\s*reduce[\s\S]*?\.newYearGreeting[\s\S]*?animation:\s*none\s*!important/);
 
 // Bangkok New Year 2027 begins at 2026-12-31 17:00:00 UTC.
 const beforeTwo = at("2026-12-31T16:59:58.000Z");
@@ -75,6 +77,9 @@ const earlyYear = at("2027-01-01T00:00:00.000Z"); // 07:00 in Bangkok
 assert.ok(earlyYear.days > 99, `early-year days were ${earlyYear.days}`);
 assert.equal(earlyYear.currentYear, 2027);
 assert.equal(earlyYear.targetYear, 2028);
+assert.equal(earlyYear.isNewYearDay, true);
+assert.equal(at("2027-01-01T16:59:59.000Z").isNewYearDay, true); // Still Jan 1 in Bangkok.
+assert.equal(at("2027-01-01T17:00:00.000Z").isNewYearDay, false); // Jan 2 in Bangkok.
 
 // Year-progress starts at zero, reaches its midpoint, and remains below 100 before rollover.
 const yearStart = at("2026-12-31T17:00:00.000Z");
@@ -96,3 +101,4 @@ console.log("PASS: T−61/T−60/T−59, final 60 seconds, exact year rollover a
 console.log("PASS: automatic next-year target, early-year three-digit day count and leap-year interval");
 console.log("PASS: year-progress at start, midpoint and final second");
 console.log("PASS: fireworks overlay and animation require an active clock");
+console.log("PASS: New Year greeting is limited to Jan 1 Bangkok time and respects reduced motion");
