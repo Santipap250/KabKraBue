@@ -39,7 +39,10 @@ assert.match(clockCss, /data-newyear-greeting="true"\]\s+\.newYearGreeting\s*\{\
 assert.match(clockCss, /prefers-reduced-motion:\s*reduce[\s\S]*?\.newYearGreeting[\s\S]*?animation:\s*none\s*!important/);
 assert.match(clockComponent, /onClick=\{\(\) => \{ void playNewYearSound\(\); \}\}/);
 assert.match(clockComponent, /new window\.AudioContext\(\)/);
+assert.equal((clockComponent.match(/tone: "(?:gold|coral|sky|leaf|violet|pink|cyan|amber|rose|silver)"/g) || []).length, 10);
 assert.match(clockCss, /\.celebrationSoundButton\s*\{[\s\S]*?pointer-events:\s*auto/);
+assert.match(clockCss, /@keyframes\s+newYearGreetingColors/);
+assert.match(clockCss, /@keyframes\s+fireworkBurst[\s\S]*?scale\(1\.65\)/);
 
 // Bangkok New Year 2027 begins at 2026-12-31 17:00:00 UTC.
 const beforeTwo = at("2026-12-31T16:59:58.000Z");
