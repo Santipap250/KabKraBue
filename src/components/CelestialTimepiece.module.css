@@ -283,6 +283,14 @@
   content: "";
 }
 
+.timepiece[data-newyear-greeting="true"] .dateBlock::after {
+  margin-top: 0;
+}
+
+.timepiece[data-newyear-greeting="true"] .newYearGreeting {
+  margin-top: -2px;
+}
+
 .countdown {
   display: flex;
   align-items: baseline;
