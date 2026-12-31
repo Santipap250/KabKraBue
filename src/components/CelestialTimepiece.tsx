@@ -13,10 +13,16 @@ const COUNTDOWN_UNITS = [
 ] as const;
 
 const NEW_YEAR_FIREWORKS = [
-  { id: "gold", x: "12%", y: "28%", delay: "-0.7s", tone: "gold" },
-  { id: "coral", x: "88%", y: "31%", delay: "-1.4s", tone: "coral" },
-  { id: "sky", x: "17%", y: "82%", delay: "-2.1s", tone: "sky" },
-  { id: "leaf", x: "83%", y: "80%", delay: "-0.2s", tone: "leaf" },
+  { id: "gold-left", x: "8%", y: "19%", delay: "-0.3s", tone: "gold" },
+  { id: "coral-right", x: "92%", y: "23%", delay: "-1.1s", tone: "coral" },
+  { id: "sky-left", x: "12%", y: "76%", delay: "-2.2s", tone: "sky" },
+  { id: "leaf-right", x: "88%", y: "79%", delay: "-0.6s", tone: "leaf" },
+  { id: "violet-top", x: "37%", y: "5%", delay: "-1.8s", tone: "violet" },
+  { id: "pink-top", x: "68%", y: "8%", delay: "-0.9s", tone: "pink" },
+  { id: "cyan-mid", x: "25%", y: "48%", delay: "-2.6s", tone: "cyan" },
+  { id: "amber-mid", x: "76%", y: "48%", delay: "-1.5s", tone: "amber" },
+  { id: "rose-bottom", x: "51%", y: "94%", delay: "-2.0s", tone: "rose" },
+  { id: "silver-center", x: "51%", y: "29%", delay: "-0.4s", tone: "silver" },
 ] as const;
 
 type CelestialTimepieceProps = {
@@ -98,7 +104,7 @@ export function CelestialTimepiece({ motionEnabled }: CelestialTimepieceProps) {
   const playNewYearSound = async () => {
     setUserCelebration(true);
     if (celebrationTimerRef.current !== undefined) window.clearTimeout(celebrationTimerRef.current);
-    celebrationTimerRef.current = window.setTimeout(() => setUserCelebration(false), 2_800);
+    celebrationTimerRef.current = window.setTimeout(() => setUserCelebration(false), 4_200);
 
     if (typeof window === "undefined" || typeof window.AudioContext === "undefined") return;
     try {
