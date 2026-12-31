@@ -2,11 +2,19 @@
 
 ## สถานะ main และ Production ล่าสุด (ตรวจ 2026-12-30)
 
-- `origin/main` อยู่ที่ `efca8dcda0a3bf5678e1f32f88ede2da49e66ae1` (merge PR #20); PR #21 (`chore(security): remediate transitive npm advisories`) และ PR #20 (`feat: seasonal fireworks and snowfall for Celestial Timepiece`) ถูก merge แล้ว. ก่อนเปิด PR อัปเดตเอกสารนี้ ไม่พบ issue หรือ PR งานอื่นที่เปิดอยู่.
+- Branch นี้อ้างอิง `origin/main` commit `ac9f2f4` หลัง merge PR #22 (status refresh); PR #20 และ #21 ถูก merge ก่อนหน้านั้น. PR #23 รวม homepage weather card กับการปรับ Hero timepiece เป็น typography โปร่งใสและพลุช่วงปีใหม่; ยังคงเปิดเพื่อ review และไม่ merge เข้า main/Production. ตรวจ checks/Preview ล่าสุดจาก PR โดยตรง.
 - GitHub check runs บน head ของ PR #20 และ #21 ผ่านครบ 3/3: Website quality, dependency review และ Vercel Preview Comments. Vercel status บน commit `main` ปัจจุบันรายงาน `success` / `Deployment has completed`.
 - Read-only GET smoke บน public alias https://kab-kra-bue.vercel.app: `/`, `/privacy/`, `/manifest.webmanifest`, `/sw.js`, `/sitemap.xml` และ `/robots.txt` ตอบ HTTP 200. `public/sw.js` บน `main` และ `/sw.js` บน Production ใช้ app-shell cache `kabkrabue-v9`.
 - ตรวจทวนใน clean install รอบนี้ผ่าน: `npm ci`, `npm run security` (0 vulnerabilities), `npm run lint`, `npm run typecheck`, `npm run test:clock`, root build/export verifier และ `GITHUB_PAGES=true` build/export verifier. npm ยังเตือนว่า ESLint 9.39.5 หมดช่วง support แล้ว.
 - การตรวจ Production รอบนี้จำกัดอยู่ที่ deployment status และ HTTP GET; ไม่ได้รัน browser/visual/offline/screen-reader QA, ทดสอบอุปกรณ์จริง, ตรวจ security headers ปัจจุบัน หรือทำ Lighthouse/field measurement. รายละเอียด QA ก่อนหน้าด้านล่างเป็นหลักฐาน historical ตามวันที่ที่ระบุ ไม่ใช่ผลทดสอบรอบนี้.
+
+### Follow-on — Homepage weather card and Hero timepiece (feature branch; not yet merged to main/Production)
+
+- [x] เพิ่มการ์ดอากาศหลัง Hero ด้วย Open-Meteo Free แบบ client-side โดยใช้พิกัดหมู่บ้านที่มีอยู่ซึ่งเป็นตำแหน่งโดยประมาณ; ไม่ใช้ geolocation และไม่อ้างว่าเป็นสถานีตรวจวัด
+- [x] แสดงอุณหภูมิ/สภาพอากาศ/รู้สึกเหมือน/ความชื้น/ลม/ฝน พร้อม loading, error, refresh และ stale-cache states; browser QA พบ API ข้อมูลจริงแสดงได้, ทดสอบจำลอง API ล้มเหลวแล้วยังแสดงอุณหภูมิจาก cache พร้อมข้อความ stale; การ์ดเรียงเป็น 2×2 ที่ 390px และ responsive layout บน desktop
+- [x] Cache current weather ใน sessionStorage ไม่เกิน 30 นาที; อัปเดต PWA shell เป็น `kabkrabue-v10`; weather tests ผ่าน และ root/GitHub Pages static export ผ่าน verifier (56 responsive image candidates)
+- [x] ระบุใน Privacy/README/TODO เรื่องพิกัดที่ส่ง provider, metadata/IP, no GPS, cache, Open-Meteo non-commercial free-tier scope และ attribution CC BY 4.0 รวมการแปลและปัดค่าที่เปลี่ยนจากข้อมูลต้นฉบับ
+- [x] เปิด [PR #23](https://github.com/Santipap250/KabKraBue/pull/23) เพื่อ review; รวมการปรับ clock เป็น overlay ไร้แผง โทนงาช้าง/ทอง/เขียวหม่น และ fireworks 15 วินาทีก่อนถึง 15 วินาทีหลังปีใหม่; ใช้สถานะ checks/Preview ล่าสุดจาก PR; ยังไม่มีการอนุมัติให้ merge หรือ deploy เข้า Production
 
 ### หลักฐาน QA ก่อนหน้า — Celestial release (PR #12 / Production SHA `73eb58c`; ตรวจ 2026-11-20)
 
@@ -26,9 +34,9 @@
 
 - [x] Show real hours, minutes, and seconds in explicit `Asia/Bangkok`, independent of the visitor's device timezone; show the complete Thai date in Buddhist Era (พ.ศ.) and English date in Gregorian/Common Era (ค.ศ.); show days, hours, minutes, and seconds until the *next* Thailand-local January 1; update target year automatically at rollover; calculate progress from Bangkok-local year boundaries.
 - [x] Handle December 31 at 23:59:58, 23:59:59, and January 1 at 00:00:00; handle browser timezone differences, delayed timers, hidden tabs, offscreen state and visibility resynchronization; keep SSR and first-client markup identical until hydration; use a single source of truth for pure, testable clock calculations.
-- [x] Keep the clock compact and subordinate to the village Hero without covering the top navigation/brand, Hero headline, primary CTA, or village footage at the tested viewports. Include layered orbits, a deterministic fine star field, rare shooting star, restrained nebula, occasional golden glass sweep, and a short midnight New Year finale.
-- [x] Make the final 60 seconds more luminous without reducing readability. Provide touch/mouse/keyboard activation for a brief light-wave/orbit response with a native keyboard-operable control and visible focus. Give the clock a clear Thai/English accessible name; do not announce every second; do not convey state by color alone.
-- [x] Honor `prefers-reduced-motion` and the existing Hero reduced-motion/data-saver decision: retain readable time information while disabling orbit rotation, star twinkle, shooting stars, sweeps, pointer movement, and interaction bursts; do not expose a dead/disabled activation affordance.
+- [x] Keep the clock compact and subordinate to the village Hero: render floating typography in the brand display face with warm rice-white, muted gold, and field-sage accents; no opaque panel, frame, backdrop blur, large shadow surface, or boxed countdown. Use a restrained text shadow and leave the landscape unobscured.
+- [x] Keep final-minute emphasis typographic and subtle. Give the clock and countdown clear Thai/English accessible names and keep the live timer out of per-second announcements. Add sparse multi-color fireworks behind the text from 15 seconds before to 15 seconds after Bangkok New Year; do not bring back permanent orbit/light-wave decoration or an activation control.
+- [x] Respect `prefers-reduced-motion` and the existing Hero reduced-motion/data-saver gate: retain readable time data and hide/disable fireworks when motion is not allowed. Keep any celebratory effect short-lived and clear of Hero copy, navigation, and CTA.
 
 ### 2. KabKraBue — บ้านกาบกระบือ identity
 

@@ -41,6 +41,9 @@ jobs:
       - name: Test Bangkok clock boundaries
         run: npm run test:clock
 
+      - name: Test weather payload validation and WMO labels
+        run: npm run test:weather
+
       - name: Build root-hosted export
         run: npm run build
 

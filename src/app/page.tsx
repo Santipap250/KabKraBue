@@ -8,6 +8,7 @@ import { ImageGallery } from "@/components/ImageGallery";
 import { VideoShowcase } from "@/components/VideoShowcase";
 import { MapSection } from "@/components/MapSection";
 import { ExploreShowcase } from "@/components/ExploreShowcase";
+import { WeatherWidget } from "@/components/WeatherWidget";
 import { Hero } from "@/sections/Hero";
 import { FeaturedShort } from "@/components/FeaturedShort";
 import { StorySection } from "@/sections/StorySection";
@@ -54,6 +55,8 @@ export default function HomePage() {
       <Header />
       <main id="main">
         <Hero />
+
+        <WeatherWidget />
 
         <FeaturedShort />
 

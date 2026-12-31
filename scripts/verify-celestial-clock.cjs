@@ -8,7 +8,9 @@ const ts = require("typescript");
 
 const projectRoot = path.resolve(__dirname, "..");
 const sourcePath = path.join(projectRoot, "src/lib/celestial-time.ts");
+const clockCssPath = path.join(projectRoot, "src/components/CelestialTimepiece.module.css");
 const source = fs.readFileSync(sourcePath, "utf8");
+const clockCss = fs.readFileSync(clockCssPath, "utf8");
 const compiled = ts.transpileModule(source, {
   fileName: sourcePath,
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
@@ -29,6 +31,8 @@ const at = (iso) => getCelestialClockSnapshot(new Date(iso));
 assert.equal(typeof getCelestialClockSnapshot, "function");
 assert.equal(typeof bangkokNewYearInstant, "function");
 assert.equal(bangkokNewYearInstant(2027), Date.parse("2026-12-31T17:00:00.000Z"));
+assert.match(clockCss, /\.timepiece\[data-active="true"\]\[data-motion="on"\]\[data-celebration="true"\]\s+\.celebrationOverlay/);
+assert.match(clockCss, /\.timepiece\[data-active="true"\]\[data-motion="on"\]\[data-celebration="true"\]\s+\.firework::before,\s*\.timepiece\[data-active="true"\]\[data-motion="on"\]\[data-celebration="true"\]\s+\.firework::after\s*\{\s*animation:/);
 
 // Bangkok New Year 2027 begins at 2026-12-31 17:00:00 UTC.
 const beforeTwo = at("2026-12-31T16:59:58.000Z");
@@ -91,3 +95,4 @@ console.log("PASS: Thai Buddhist Era and English Gregorian dates");
 console.log("PASS: T−61/T−60/T−59, final 60 seconds, exact year rollover and midnight finale");
 console.log("PASS: automatic next-year target, early-year three-digit day count and leap-year interval");
 console.log("PASS: year-progress at start, midpoint and final second");
+console.log("PASS: fireworks overlay and animation require an active clock");

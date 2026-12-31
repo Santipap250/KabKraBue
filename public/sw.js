@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "kabkrabue-";
-const CACHE = "kabkrabue-v9";
+const CACHE = "kabkrabue-v10";
 const DYNAMIC_CACHE = `${CACHE}-dynamic`;
 const MAX_DYNAMIC_ENTRIES = 100;
 
