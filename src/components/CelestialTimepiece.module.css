@@ -184,6 +184,53 @@
   line-height: 1;
 }
 
+.countdownValue {
+  display: inline-block;
+  transform-origin: 50% 60%;
+}
+
+.timepiece[data-active="true"][data-motion="on"] .countdownValue {
+  animation: countdownTick 420ms cubic-bezier(0.2, 0.72, 0.25, 1) both;
+}
+
+.timepiece[data-active="true"][data-motion="on"][data-finale="true"] .unit[data-unit="seconds"] .countdownValue {
+  animation-name: countdownFinalTick;
+  animation-duration: 520ms;
+}
+
+@keyframes countdownTick {
+  0% {
+    opacity: 0.5;
+    transform: translateY(5px) scale(0.9);
+  }
+  62% {
+    opacity: 1;
+    transform: translateY(-1px) scale(1.045);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes countdownFinalTick {
+  0% {
+    opacity: 0.55;
+    filter: drop-shadow(0 0 0 rgba(240, 210, 139, 0));
+    transform: translateY(5px) scale(0.9);
+  }
+  58% {
+    opacity: 1;
+    filter: drop-shadow(0 0 7px rgba(240, 210, 139, 0.62));
+    transform: translateY(-2px) scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 2px rgba(240, 210, 139, 0.2));
+    transform: translateY(0) scale(1);
+  }
+}
+
 .unit > span:not(.srOnly) {
   font-family: var(--font-body), "IBM Plex Sans Thai", sans-serif;
   font-size: 7px;
@@ -360,5 +407,6 @@
 @media (prefers-reduced-motion: reduce) {
   .celebrationOverlay { display: none !important; }
   .firework::before,
-  .firework::after { animation: none !important; }
+  .firework::after,
+  .countdownValue { animation: none !important; }
 }
