@@ -138,9 +138,10 @@ export function CelestialTimepiece({ motionEnabled }: CelestialTimepieceProps) {
         <div className={styles.countdown} role="group" aria-label="นับถอยหลังสู่ปีใหม่ · Countdown to New Year">
           {COUNTDOWN_UNITS.map((unit) => {
             const value = snapshot?.[unit.key];
+            const displayValue = value === undefined ? "––" : String(value).padStart(2, "0");
             return (
-              <div className={styles.unit} key={unit.key}>
-                <b>{value === undefined ? "––" : String(value).padStart(2, "0")}</b>
+              <div className={styles.unit} data-unit={unit.key} key={unit.key}>
+                <b><span className={styles.countdownValue} key={displayValue}>{displayValue}</span></b>
                 <span lang="th">{unit.thai}</span>
                 <span className={styles.srOnly} lang="en">{unit.english}</span>
               </div>
