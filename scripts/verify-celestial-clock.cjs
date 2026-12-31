@@ -9,8 +9,10 @@ const ts = require("typescript");
 const projectRoot = path.resolve(__dirname, "..");
 const sourcePath = path.join(projectRoot, "src/lib/celestial-time.ts");
 const clockCssPath = path.join(projectRoot, "src/components/CelestialTimepiece.module.css");
+const clockComponentPath = path.join(projectRoot, "src/components/CelestialTimepiece.tsx");
 const source = fs.readFileSync(sourcePath, "utf8");
 const clockCss = fs.readFileSync(clockCssPath, "utf8");
+const clockComponent = fs.readFileSync(clockComponentPath, "utf8");
 const compiled = ts.transpileModule(source, {
   fileName: sourcePath,
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
@@ -35,6 +37,9 @@ assert.match(clockCss, /\.timepiece\[data-active="true"\]\[data-motion="on"\]\[d
 assert.match(clockCss, /\.timepiece\[data-active="true"\]\[data-motion="on"\]\[data-celebration="true"\]\s+\.firework::before,\s*\.timepiece\[data-active="true"\]\[data-motion="on"\]\[data-celebration="true"\]\s+\.firework::after\s*\{\s*animation:/);
 assert.match(clockCss, /data-newyear-greeting="true"\]\s+\.newYearGreeting\s*\{\s*animation:/);
 assert.match(clockCss, /prefers-reduced-motion:\s*reduce[\s\S]*?\.newYearGreeting[\s\S]*?animation:\s*none\s*!important/);
+assert.match(clockComponent, /onClick=\{\(\) => \{ void playNewYearSound\(\); \}\}/);
+assert.match(clockComponent, /new window\.AudioContext\(\)/);
+assert.match(clockCss, /\.celebrationSoundButton\s*\{[\s\S]*?pointer-events:\s*auto/);
 
 // Bangkok New Year 2027 begins at 2026-12-31 17:00:00 UTC.
 const beforeTwo = at("2026-12-31T16:59:58.000Z");
@@ -102,3 +107,4 @@ console.log("PASS: automatic next-year target, early-year three-digit day count 
 console.log("PASS: year-progress at start, midpoint and final second");
 console.log("PASS: fireworks overlay and animation require an active clock");
 console.log("PASS: New Year greeting is limited to Jan 1 Bangkok time and respects reduced motion");
+console.log("PASS: New Year chime and burst are opt-in via an accessible sound button");

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Volume2 } from "lucide-react";
 import styles from "./CelestialTimepiece.module.css";
 import { getCelestialClockSnapshot, type CelestialClockSnapshot } from "@/lib/celestial-time";
 
@@ -58,8 +59,11 @@ function useBangkokClock(active: boolean): CelestialClockSnapshot | null {
 
 export function CelestialTimepiece({ motionEnabled }: CelestialTimepieceProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const celebrationTimerRef = useRef<number | undefined>(undefined);
   const [inViewport, setInViewport] = useState(true);
   const [pageVisible, setPageVisible] = useState(true);
+  const [userCelebration, setUserCelebration] = useState(false);
   const clockActive = inViewport && pageVisible;
   const snapshot = useBangkokClock(clockActive);
 
@@ -85,6 +89,46 @@ export function CelestialTimepiece({ motionEnabled }: CelestialTimepieceProps) {
     return () => document.removeEventListener("visibilitychange", syncVisibility);
   }, []);
 
+  useEffect(() => () => {
+    if (celebrationTimerRef.current !== undefined) window.clearTimeout(celebrationTimerRef.current);
+    const audioContext = audioContextRef.current;
+    if (audioContext && audioContext.state !== "closed") void audioContext.close().catch(() => undefined);
+  }, []);
+
+  const playNewYearSound = async () => {
+    setUserCelebration(true);
+    if (celebrationTimerRef.current !== undefined) window.clearTimeout(celebrationTimerRef.current);
+    celebrationTimerRef.current = window.setTimeout(() => setUserCelebration(false), 2_800);
+
+    if (typeof window === "undefined" || typeof window.AudioContext === "undefined") return;
+    try {
+      let audioContext = audioContextRef.current;
+      if (!audioContext || audioContext.state === "closed") {
+        audioContext = new window.AudioContext();
+        audioContextRef.current = audioContext;
+      }
+      if (audioContext.state === "suspended") await audioContext.resume();
+
+      const notes = [523.25, 659.25, 783.99, 1_046.5];
+      notes.forEach((frequency, index) => {
+        const startsAt = audioContext.currentTime + index * 0.11;
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(frequency, startsAt);
+        gain.gain.setValueAtTime(0.0001, startsAt);
+        gain.gain.exponentialRampToValueAtTime(0.035, startsAt + 0.035);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startsAt + 0.72);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(startsAt);
+        oscillator.stop(startsAt + 0.74);
+      });
+    } catch {
+      // The visual celebration remains available if the browser blocks Web Audio.
+    }
+  };
+
   const dateTime = snapshot?.instantIso;
   const newYearSeason = Boolean(snapshot && (snapshot.secondsToNewYear <= 7 * 24 * 60 * 60 || snapshot.isMidnightFinale));
   const showNewYearFireworks = Boolean(snapshot && (snapshot.secondsToNewYear <= 15 || snapshot.isMidnightFinale));
@@ -98,7 +142,7 @@ export function CelestialTimepiece({ motionEnabled }: CelestialTimepieceProps) {
         data-active={clockActive ? "true" : "false"}
         data-motion={motionEnabled ? "on" : "off"}
         data-finale={snapshot?.isFinalMinute ? "true" : "false"}
-        data-celebration={showNewYearFireworks ? "true" : "false"}
+        data-celebration={showNewYearFireworks || userCelebration ? "true" : "false"}
         data-newyear-season={newYearSeason ? "true" : "false"}
         data-newyear-greeting={showNewYearGreeting ? "true" : "false"}
         className={styles.timepiece}
@@ -138,9 +182,20 @@ export function CelestialTimepiece({ motionEnabled }: CelestialTimepieceProps) {
         </div>
 
         {showNewYearGreeting && (
-          <p className={styles.newYearGreeting} lang="th" aria-label="สวัสดีปีใหม่">
-            <span>สวัสดีปีใหม่</span>
-          </p>
+          <>
+            <p className={styles.newYearGreeting} lang="th" aria-label="สวัสดีปีใหม่">
+              <span>สวัสดีปีใหม่</span>
+            </p>
+            <button
+              type="button"
+              className={styles.celebrationSoundButton}
+              onClick={() => { void playNewYearSound(); }}
+              aria-label="เล่นเสียงฉลองปีใหม่ พร้อมประกายพลุ"
+            >
+              <Volume2 size={12} strokeWidth={1.8} aria-hidden="true" />
+              <span>ฟังเสียงฉลอง</span>
+            </button>
+          </>
         )}
 
         <div className={styles.countdown} role="group" aria-label="นับถอยหลังสู่ปีใหม่ · Countdown to New Year">
