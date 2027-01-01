@@ -43,6 +43,9 @@ assert.equal((clockComponent.match(/tone: "(?:gold|coral|sky|leaf|violet|pink|cy
 assert.match(clockCss, /\.celebrationSoundButton\s*\{[\s\S]*?pointer-events:\s*auto/);
 assert.match(clockCss, /@keyframes\s+newYearGreetingColors/);
 assert.match(clockCss, /@keyframes\s+fireworkBurst[\s\S]*?scale\(1\.65\)/);
+assert.match(clockCss, /\.dateBlock::after\s*\{[\s\S]*?flex:\s*0\s+0\s+1px;/);
+assert.match(clockCss, /background-image:\s*linear-gradient\(100deg,\s*#fff6d6[\s\S]*?#ffd166[\s\S]*?#ffb26b[\s\S]*?#ff8f83[\s\S]*?#ffe4a8/);
+assert.doesNotMatch(clockCss, /background-image:\s*linear-gradient\([^;]*#7ee7ff/);
 assert.match(clockCss, /\.timepiece\[data-newyear-greeting="true"\]\s+\.dateBlock::after\s*\{\s*margin-top:\s*0;\s*\}/);
 assert.match(clockCss, /\.timepiece\[data-newyear-greeting="true"\]\s+\.newYearGreeting\s*\{\s*margin-top:\s*-2px;\s*\}/);
 
