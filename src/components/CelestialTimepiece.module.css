@@ -165,7 +165,7 @@
 
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
   .newYearGreeting {
-    background-image: linear-gradient(100deg, #fff6b7 0%, #ffd166 24%, #ff83b7 48%, #c49bff 70%, #7ee7ff 88%, #fff6b7 100%);
+    background-image: linear-gradient(100deg, #fff6d6 0%, #ffd166 28%, #ffb26b 54%, #ff8f83 76%, #ffe4a8 100%);
     background-size: 220% 100%;
     background-clip: text;
     -webkit-background-clip: text;
@@ -260,7 +260,7 @@
 
 @keyframes newYearGreetingGlow {
   from { text-shadow: 0 2px 2px rgba(0, 0, 0, 0.95), 0 4px 10px rgba(0, 0, 0, 0.82), 0 0 14px rgba(241, 202, 126, 0.22); }
-  to { text-shadow: 0 2px 2px rgba(0, 0, 0, 0.98), 0 4px 10px rgba(0, 0, 0, 0.88), 0 0 26px rgba(255, 120, 202, 0.5), 0 0 34px rgba(110, 225, 255, 0.24); }
+  to { text-shadow: 0 2px 2px rgba(0, 0, 0, 0.98), 0 4px 10px rgba(0, 0, 0, 0.88), 0 0 26px rgba(255, 169, 112, 0.48), 0 0 34px rgba(255, 219, 143, 0.28); }
 }
 
 @keyframes newYearGreetingColors {
@@ -277,7 +277,7 @@
   display: block;
   width: 38px;
   height: 1px;
-  flex: 0 0 38px;
+  flex: 0 0 1px;
   margin-top: 3px;
   background: linear-gradient(90deg, transparent, rgba(232, 202, 145, 0.76), transparent);
   content: "";
